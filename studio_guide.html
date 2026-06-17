@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imagination Infrastructure — TA Study Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F3EE;
+    --surface: #EFECE5;
+    --ink: #1A1A18;
+    --ink-mid: #5A5750;
+    --ink-faint: #9A9690;
+    --accent: #C4622D;
+    --accent-light: #F0DDD3;
+    --border: #D8D4CC;
+    --border-faint: #E6E2DA;
+  }
+
+  html { background: var(--bg); color: var(--ink); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.65; }
+
+  body {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    background-image:
+      linear-gradient(var(--border-faint) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border-faint) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-attachment: fixed;
+  }
+
+  /* Header */
+  .site-header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .site-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .site-sub {
+    font-size: 13px;
+    color: var(--ink-mid);
+  }
+
+  /* Nav */
+  nav {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    display: flex;
+    gap: 0;
+    margin: 0 -24px;
+    padding: 0 24px;
+  }
+  .nav-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 14px 18px 12px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active { color: var(--ink); border-bottom-color: var(--accent); }
+
+  /* Panels */
+  .panel { display: none; padding-top: 40px; }
+  .panel.active { display: block; }
+
+  /* Cluster */
+  .cluster { margin-bottom: 44px; }
+  .cluster-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cluster-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-faint);
+  }
+
+  /* Book rows */
+  .book-row {
+    border-top: 1px solid var(--border-faint);
+    cursor: pointer;
+  }
+  .book-row:last-child { border-bottom: 1px solid var(--border-faint); }
+  .book-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 13px 0;
+  }
+  .book-left { flex: 1; min-width: 0; }
+  .book-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+  .book-author {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+  .book-tags { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
+  .tag {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--ink-mid);
+  }
+  .tag-sys { border-color: #A8C4D8; color: #3A6A80; background: #EEF5F9; }
+  .tag-fut { border-color: #A8C8A0; color: #2E6030; background: #EEF6EC; }
+  .tag-pol { border-color: #D4B090; color: #7A4020; background: #F8EEE6; }
+  .tag-mth { border-color: #C0B8D8; color: #4A3878; background: #F2F0FA; }
+  .book-toggle {
+    font-size: 18px;
+    color: var(--ink-faint);
+    line-height: 1;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+    user-select: none;
+  }
+  .book-row.open .book-toggle { transform: rotate(45deg); color: var(--accent); }
+  .book-hook {
+    display: none;
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.7;
+    padding: 0 0 16px 0;
+    border-left: 2px solid var(--accent-light);
+    padding-left: 14px;
+    margin-bottom: 4px;
+  }
+  .book-row.open .book-hook { display: block; }
+
+  /* Cluster intro */
+  .cluster-intro {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.7;
+    margin-bottom: 20px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+
+  /* Day cards */
+  .day-grid { display: grid; gap: 12px; }
+  .day-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 20px;
+  }
+  .day-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .day-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .day-q {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.65;
+    margin-bottom: 6px;
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+  }
+  .day-q:last-child { margin-bottom: 0; }
+  .day-lens {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* TA Guide */
+  .guide-block { margin-bottom: 36px; }
+  .guide-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .guide-item {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.7;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-faint);
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 16px;
+  }
+  .guide-item:last-child { border-bottom: none; }
+  .guide-key {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    padding-top: 1px;
+  }
+
+  /* Observation log */
+  .log-intro {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+  .obs-box {
+    width: 100%;
+    min-height: 140px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+  .obs-box:focus { border-color: var(--accent); }
+  .obs-entries { margin-top: 28px; }
+  .obs-entry {
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-radius: 0 4px 4px 0;
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.65;
+  }
+  .obs-entry-date {
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .obs-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--bg);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .obs-btn:hover { background: var(--accent); border-color: var(--accent); }
+  .clear-btn {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    margin-left: 8px;
+  }
+  .clear-btn:hover { color: var(--ink); border-color: var(--ink-mid); }
+
+  /* Big idea strip */
+  .big-idea {
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 4px;
+    padding: 24px 28px;
+    margin-bottom: 36px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .big-idea span { color: #C4622D; }
+
+  @media (max-width: 600px) {
+    .guide-item { grid-template-columns: 1fr; gap: 4px; }
+    .nav-btn { padding: 14px 12px 12px; font-size: 11px; }
+    .site-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="eyebrow">CEPT University · Faculty of Design · TA Reference</div>
+  <h1 class="site-title">Imagination Infrastructure<br>in South Asia</h1>
+  <p class="site-sub">A study guide for the semester — readings, daily practice, observation log, TA notes</p>
+</header>
+
+<nav>
+  <button class="nav-btn active" onclick="switchTab('readings', this)">Readings</button>
+  <button class="nav-btn" onclick="switchTab('practice', this)">Week practice</button>
+  <button class="nav-btn" onclick="switchTab('log', this)">Observation log</button>
+  <button class="nav-btn" onclick="switchTab('ta', this)">TA guide</button>
+</nav>
+
+<!-- READINGS -->
+<div id="readings" class="panel active">
+
+  <div class="big-idea">
+    The world is in multiple overlapping crises. The capacity to imagine genuinely different futures is itself <span>infrastructure</span> — and it's unequally distributed along lines of power.
+  </div>
+
+  <div class="cluster">
+    <div class="cluster-label">Cluster 1 — The why / systemic crisis</div>
+    <p class="cluster-intro">Why imagination is political, what's broken in the world, and what systems thinking has to do with it.</p>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Interrogating Imagination Infrastructure</div>
+          <div class="book-author">JRF Report</div>
+          <div class="book-tags"><span class="tag tag-sys">systems</span><span class="tag tag-fut">core text</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">The central text. Argues that imagination is infrastructure — like roads for ideas. The crisis isn't a shortage of imagination; it's that only certain people's imagination gets resourced and channelled. Six conditions are needed: time and space to unsettle assumptions, encounters with diverse others, rootedness in place, diverse knowledge archives, story experimentation, and collective alliances.<br><br>Key line to use mid-conversation: <em>"Thinking infrastructurally means asking who the channels were built for."</em></div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Leverage Points: Places to Intervene in a System</div>
+          <div class="book-author">Donella Meadows</div>
+          <div class="book-tags"><span class="tag tag-sys">systems</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">The systems bible. 12 leverage points from weakest (change a number — a tax, a subsidy) to strongest (change the paradigm — the belief underneath everything). Core insight: people instinctively push leverage points in the wrong direction. They fix symptoms, not structures.<br><br>Use when a student says "we just need better policy" — that's leverage point 12. The real intervention is at the paradigm, which is 2.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">7 Structural Shifts</div>
+          <div class="book-author">Dark Matter Labs</div>
+          <div class="book-tags"><span class="tag tag-sys">systems</span><span class="tag tag-pol">political</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Names the backdrop: polycrisis. Multiple collapsing systems feeding each other — climate, inequality, economic stagnation, geopolitical fragmentation. Key concept: "foundational systems decline" — the base civilisational layer (soil quality, energy return, wellbeing) is contracting, not just transitioning.<br><br>Use when grounding why imagination infrastructure matters urgently, right now.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Protopia Futures Framework</div>
+          <div class="book-author">Aspirational Futures / Medium</div>
+          <div class="book-tags"><span class="tag tag-fut">futures</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Critiques mainstream futurism: it extrapolates from the status quo and proposes singular futures. Protopia proposes futures in plural — rooted in margins, inspired by Black feminism, Indigenous and Queer thought. Not utopia (one perfect endpoint) but protopia: incremental, plural, grounded in real lives.<br><br>Use when a student proposes a single "solution future" in their project.</div>
+    </div>
+  </div>
+
+  <div class="cluster">
+    <div class="cluster-label">Cluster 2 — The South Asia lens</div>
+    <p class="cluster-intro">What's specific about how futures work here. What Western frameworks miss. Power, inheritance, and stubborn repetition.</p>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Riyāz — Rehearsal as a Way of Futures</div>
+          <div class="book-author">Notes from In Between</div>
+          <div class="book-tags"><span class="tag tag-fut">futures</span><span class="tag tag-pol">South Asia</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Riyāz = sustained daily practice, like a musician's morning raag. Applied to futures: change here moves in spirals, not lines. Futures are rehearsed quietly — a WhatsApp group kept alive, a grain storage method revived — until they're ready. Challenges the design school assumption that change has a clear beginning and end.<br><br>Key line: <em>"The rehearsal condition is acting without full certainty."</em></div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Rīn — Inheritance as Futures Already Written</div>
+          <div class="book-author">Notes from In Between</div>
+          <div class="book-tags"><span class="tag tag-fut">futures</span><span class="tag tag-pol">South Asia</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Rīn = debt, obligation, inherited liability. Some futures are scripted before individual agency begins. A caste surname positions someone before they enter a room. Design can't start with "what do you want?" without first asking "what are you already carrying?"<br><br>Pair with Riyāz: together they show futures in South Asia move through obligation AND stubborn repetition — not design breakthroughs.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Winners Take All</div>
+          <div class="book-author">Anand Giridharadas</div>
+          <div class="book-tags"><span class="tag tag-pol">political</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">The elite charade argument: people with the most power to change systems have the most interest in keeping them intact — so they do philanthropy and "innovation" instead. Looks like change, feels like change, leaves the paradigm completely untouched.<br><br>Essential for students who want to "help communities." The question to ask: who benefits from your definition of help?</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Designs for the Pluriverse</div>
+          <div class="book-author">Arturo Escobar</div>
+          <div class="book-tags"><span class="tag tag-pol">political</span><span class="tag tag-fut">futures</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Design inherited a "one world" assumption — one future, one idea of progress, universal solutions. Escobar proposes the pluriverse: multiple valid worlds coexisting. Design's job isn't to impose the right solution — it's to protect the conditions for different worlds to exist.<br><br>Core shift: from designing for communities to understanding what world they are already building.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Emergent Strategy</div>
+          <div class="book-author">adrienne maree brown</div>
+          <div class="book-tags"><span class="tag tag-fut">futures</span><span class="tag tag-pol">political</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Big systems are rigged — so look at small ones. Mycelium networks, murmurations, rivers finding paths around rocks. Change happens at the edges, in small connected nodes, through emergence. The most powerful futures are already happening quietly in places that don't look like power.<br><br>Design's job: find them, strengthen them, connect them.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">The Divide / Own This! / Capitalism</div>
+          <div class="book-author">Hickel / Verso / various</div>
+          <div class="book-tags"><span class="tag tag-pol">political</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">The structural backdrop. Global inequality isn't an accident — it's a designed system of extraction. Trade rules, debt structures, IP law: mechanisms that keep certain futures from being possible for certain people.<br><br>Use when students ask "why don't communities just...?" The answer is always structural, not motivational.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Blaft Book of Anti-Caste SF / Marginlands</div>
+          <div class="book-author">Blaft / Arati Kumar-Rao</div>
+          <div class="book-tags"><span class="tag tag-pol">South Asia</span><span class="tag tag-fut">futures</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Contextual reading — not theory, but imagination in practice. Anti-caste speculative fiction shows futures being written from below, from the margins of who usually writes futures. Marginlands: landscapes as testimony, land as archive of political violence and care. Together: what does South Asian imagination look like when it's not performing for the Global North?</div>
+    </div>
+  </div>
+
+  <div class="cluster">
+    <div class="cluster-label">Cluster 3 — Methods and fieldwork</div>
+    <p class="cluster-intro">How to actually go into the world. The posture, the tools, the practice of being in a place without wrecking it.</p>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Guide to Running Popup Studios</div>
+          <div class="book-author">Jan Chipchase</div>
+          <div class="book-tags"><span class="tag tag-mth">method</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Don't extract — invite. Set up a physical space in the neighbourhood over multiple days. Become a known quantity before asking questions. Make things together rather than just interviewing. Communities perform for researchers who arrive and leave — presence over time earns real access.<br><br>The popup studio is temporary imagination infrastructure, built right there in the field.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Doing Sensory Ethnography</div>
+          <div class="book-author">Sarah Pink</div>
+          <div class="book-tags"><span class="tag tag-mth">method</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Human experience is not primarily verbal. Don't just ask — walk, smell, feel, notice. Everything gets lost when translated into language first. Walk with people at their pace on their route. Notice where they slow down, speed up, go quiet.<br><br>That corner they don't mention but always pause at — that's the real data. Knowledge lives in bodies and habits, not just words.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Walking as Embodied Worldmaking</div>
+          <div class="book-author">Perimeter Books</div>
+          <div class="book-tags"><span class="tag tag-mth">method</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Walking isn't just movement — it's a way of knowing. The route someone takes, the places they avoid, the rhythm of their pace: these encode knowledge that was never converted into words. Walking with someone is a research method. The city reveals itself differently on foot than in an interview room.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Operator's Manual</div>
+          <div class="book-author">Extrapolation Factory</div>
+          <div class="book-tags"><span class="tag tag-mth">method</span><span class="tag tag-fut">futures</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Don't ask "what future do you want?" — it produces vague anxiety. Instead: put a fictional future object in someone's hands. A fake government notice from 2040. A product from a water-rationed world. Their reaction to the concrete thing reveals what they actually value, fear, and believe is possible.<br><br>Futures made tangible = futures you can actually talk about.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Staying with the Trouble</div>
+          <div class="book-author">Donna Haraway</div>
+          <div class="book-tags"><span class="tag tag-fut">futures</span><span class="tag tag-mth">method</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">The hardest posture in the list. The obsession with fixing prevents genuine understanding — because understanding takes time, discomfort, and sitting with things that don't resolve neatly. Stay in the difficulty of what you're looking at until it actually shows you what it is, not what you assumed it was.<br><br>For design students trained to move fast from problem to solution, this is the most countercultural idea in the whole reading list.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Fieldwork for Future Ecologies</div>
+          <div class="book-author">Perimeter Books</div>
+          <div class="book-tags"><span class="tag tag-mth">method</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Radical practice for art and research. Fieldwork as an ethical relationship, not an extraction method. Being changed by what you encounter is part of the work — not a sign that you've lost objectivity.<br><br>If you leave the field unchanged, you probably didn't go deep enough.</div>
+    </div>
+
+    <div class="book-row" onclick="toggleBook(this)">
+      <div class="book-top">
+        <div class="book-left">
+          <div class="book-title">Designing in Dark Times / Design Anthropological Futures</div>
+          <div class="book-author">Bloomsbury / Routledge</div>
+          <div class="book-tags"><span class="tag tag-mth">method</span><span class="tag tag-pol">political</span></div>
+        </div>
+        <div class="book-toggle">+</div>
+      </div>
+      <div class="book-hook">Designing in Dark Times: what does ethical design practice look like when the context is crisis, not optimism? Design Anthropological Futures: the meeting point of design and anthropology — where you design with uncertainty, with communities, with open endings rather than resolved solutions. Both ask: what is design's responsibility when the future is genuinely unclear?</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRACTICE -->
+<div id="practice" class="panel">
+  <div class="big-idea">
+    One question per day. No extra homework — just a lens to carry through what you're already doing in Ahmedabad.
+  </div>
+  <div class="day-grid">
+    <div class="day-card">
+      <div class="day-label">Day 1 — Monday</div>
+      <div class="day-title">Whose channel is this?</div>
+      <div class="day-q">Every space you enter today — chai galla, auto stand, CEPT corridor — ask: who was this built for? Whose movement does it make easy? Whose does it make harder?</div>
+      <div class="day-lens">Meadows + JRF lens — notice the infrastructure of flow</div>
+    </div>
+    <div class="day-card">
+      <div class="day-label">Day 2 — Tuesday</div>
+      <div class="day-title">What's being rehearsed here?</div>
+      <div class="day-q">Find one thing someone is doing repeatedly, quietly, without audience — a vendor arranging their stall the same way every morning, a group that meets at the same corner, a ritual nobody named. Ask: what future is being kept alive through this repetition?</div>
+      <div class="day-lens">Riyāz lens — the spiral, not the line</div>
+    </div>
+    <div class="day-card">
+      <div class="day-label">Day 3 — Wednesday</div>
+      <div class="day-title">What is this person already carrying?</div>
+      <div class="day-q">In any conversation today — a student, an auto driver, anyone — before thinking about what they want, ask yourself: what obligation, what inheritance, what constraint arrived before they did?</div>
+      <div class="day-lens">Rīn lens — don't solve, just notice what's pre-scripted</div>
+    </div>
+    <div class="day-card">
+      <div class="day-label">Day 4 — Thursday</div>
+      <div class="day-title">Walk without a destination</div>
+      <div class="day-q">Take a 20-minute walk in a neighbourhood you know — but follow your instincts, not a route. Notice where you slow down. What smell, sound, or surface pulled you? Don't explain it yet. Just notice.</div>
+      <div class="day-lens">Sarah Pink + Walking lens — your body knows things your notebook doesn't</div>
+    </div>
+    <div class="day-card">
+      <div class="day-label">Day 5 — Friday</div>
+      <div class="day-title">Who benefits from this "help"?</div>
+      <div class="day-q">Find one thing framed as development, improvement, or assistance — a new building, a government scheme, a startup, an NGO. Ask: who does this actually benefit? Does it touch the paradigm or just the surface?</div>
+      <div class="day-lens">Giridharadas + Escobar lens — the charade test</div>
+    </div>
+    <div class="day-card">
+      <div class="day-label">Day 6 — Saturday</div>
+      <div class="day-title">Find the informal infrastructure</div>
+      <div class="day-q">Look for something that looks messy, unplanned, or "temporary" — a roadside repair shop, a shared wall used as a notice board, a shortcut everyone uses. Ask: what system is actually running here that nobody officially built?</div>
+      <div class="day-lens">Emergent strategy + JRF lens — the future is already here, unevenly distributed</div>
+    </div>
+    <div class="day-card">
+      <div class="day-label">Day 7 — Sunday</div>
+      <div class="day-title">Stay with one thing</div>
+      <div class="day-q">Pick one observation from the week. Don't explain it. Don't solve it. Sit with it for 15 minutes. Write three things it could mean. Then write which one makes you most uncomfortable.</div>
+      <div class="day-lens">Haraway lens — staying with the trouble</div>
+    </div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div id="log" class="panel">
+  <p class="log-intro">Write your observations from the week here — what you saw, overheard, photographed, or noticed. Entries are saved locally in your browser so they persist between sessions.</p>
+  <textarea class="obs-box" id="obs-input" placeholder="e.g. Saw a guy fixing motorcycle parts on the footpath outside a closed shop. The owner came and they argued briefly, then the guy moved three metres and kept working. Nobody else noticed. The whole thing took 90 seconds..."></textarea>
+  <div>
+    <button class="obs-btn" onclick="saveEntry()">Save entry</button>
+    <button class="clear-btn" onclick="clearAll()">Clear all</button>
+  </div>
+  <div class="obs-entries" id="entries-list"></div>
+</div>
+
+<!-- TA GUIDE -->
+<div id="ta" class="panel">
+
+  <div class="big-idea">
+    You're not delivering content. You're holding a space where 20 people can afford to not know things yet.
+  </div>
+
+  <div class="guide-block">
+    <div class="guide-heading">Being a friend, not a boss</div>
+    <div class="guide-item">
+      <div class="guide-key">Know names early</div>
+      <div>Get the class list before Day 1. Remember one specific thing about each student by week two. This is not small — it changes how they talk to you.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">Share confusion</div>
+      <div>If a reading confused you, say so first. "This one took me three reads" is more useful than performing mastery. It gives them permission to not understand immediately.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">Eat with them</div>
+      <div>The chai break is not a break from teaching. It's where the real learning happens. Be there, without your laptop.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">Respond to texts</div>
+      <div>Students who trust their TA message at 11pm before a submission. Being available is not the same as being a pushover.</div>
+    </div>
+  </div>
+
+  <div class="guide-block">
+    <div class="guide-heading">How to guide without giving answers</div>
+    <div class="guide-item">
+      <div class="guide-key">Observation first</div>
+      <div>"What did you notice?" before "What do you think it means?" Make them stay in observation longer than feels comfortable.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">Name the stuck</div>
+      <div>"It sounds like you know something is wrong but can't name it yet — that's actually the right place to be." Let them stay in the difficulty. Don't rescue.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">Connect to readings naturally</div>
+      <div>Don't say "this relates to Meadows." Say "the thing you're describing — about how the new road made the chai galla invisible — that's exactly what leverage point six looks like on the ground."</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">One question, then silence</div>
+      <div>Ask one good question. Then be genuinely quiet. The temptation is to fill silence. Don't. Silence is where thinking happens.</div>
+    </div>
+  </div>
+
+  <div class="guide-block">
+    <div class="guide-heading">Traps to watch for in students</div>
+    <div class="guide-item">
+      <div class="guide-key">The solution trap</div>
+      <div>They've identified the community's "problem" by week two and are already designing the answer. Ask: "What are you still not understanding about this place?"</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">The guilt spiral</div>
+      <div>Once they understand power and extraction, some freeze. Remind them: the goal isn't purity, it's awareness. Staying with the trouble is still engaging, not abandoning.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">The theory shield</div>
+      <div>Using big words (pluriverse, polycrisis) as armour instead of tools. If they can't explain it with a real example from Ahmedabad, they don't know it yet.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">The saviour reframe</div>
+      <div>"I'm not solving, I'm empowering." Watch for helping-language that still centres the designer. Ask: "Whose imagination is driving this?"</div>
+    </div>
+  </div>
+
+  <div class="guide-block">
+    <div class="guide-heading">Your unfair advantages as TA</div>
+    <div class="guide-item">
+      <div class="guide-key">You're in between</div>
+      <div>You can say things Ankita can't — "that jury feedback was harsh, here's what they actually meant" — and things students won't say to her. Use that position carefully and honestly.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">You're a designer-first</div>
+      <div>You see spatial and material things students might theorise past. When a project is too abstract, asking "what does it look like? What material? What scale?" is a genuine intellectual contribution, not just a craft question.</div>
+    </div>
+    <div class="guide-item">
+      <div class="guide-key">You know this context</div>
+      <div>You know Ahmedabad. The chai galla, the auto stand, Gulbai Tekra. That's not background — that's primary knowledge. Trust it over the texts when they conflict. The texts were written elsewhere.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function toggleBook(row) {
+    row.classList.toggle('open');
+  }
+
+  function saveEntry() {
+    var text = document.getElementById('obs-input').value.trim();
+    if (!text) return;
+    var entries = JSON.parse(localStorage.getItem('studio-obs') || '[]');
+    entries.unshift({ date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }), text: text });
+    localStorage.setItem('studio-obs', JSON.stringify(entries));
+    document.getElementById('obs-input').value = '';
+    renderEntries();
+  }
+
+  function clearAll() {
+    if (confirm('Clear all saved observations?')) {
+      localStorage.removeItem('studio-obs');
+      renderEntries();
+    }
+  }
+
+  function renderEntries() {
+    var entries = JSON.parse(localStorage.getItem('studio-obs') || '[]');
+    var list = document.getElementById('entries-list');
+    list.innerHTML = '';
+    entries.forEach(function(e) {
+      var div = document.createElement('div');
+      div.className = 'obs-entry';
+      div.innerHTML = '<div class="obs-entry-date">' + e.date + '</div>' + e.text.replace(/\n/g, '<br>');
+      list.appendChild(div);
+    });
+  }
+
+  renderEntries();
+</script>
+</body>
+</html>
